@@ -53,7 +53,8 @@ vp_hydrology <- read_csv(dir, guess_max = 9230) %>%
     month >= 10 ~ year + 1,
     .default = year
   )) %>%
-  # FIXME in SURVEY123
+  # FIXME in SURVEY123-- because the pool_id fields got reconfigured I couldn't figure out how to do this:
+  # the vernal_pool_name_or_id is not visible on Survey123...
   # made an educated guess about this issue
   mutate(water_level_in = case_when(
     vernal_pool_name_or_id == "8.25" ~ 0.25,
@@ -69,7 +70,6 @@ vp_hydrology <- read_csv(dir, guess_max = 9230) %>%
 unique(vp_hydrology$vernal_pool_name_or_id)
 
 # write processed data to file
-
 write_rds(file = paste0("data-processed/ncos_vp_hydrology_",
                  date_download, ".rds"),
           vp_hydrology)
