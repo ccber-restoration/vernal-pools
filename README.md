@@ -1,7 +1,7 @@
 # Overview
 
 - The purpose of this repository is to work with vernal pool depth data. Vernal pools are monitored weekly during the wet season using a Survey123 Form ("CCBER Vernal Pool Hydrology")
-- This repository is also an experiment with using the approach to continuous integration (working with data that are regularly updated) outlined by this webpage: https://www.updatingdata.org/
+- I previuosly set up this repository as an experiment with using the approach to continuous integration (working with data that are regularly updated) outlined by this webpage: https://www.updatingdata.org/. But I never fully implemented that so I deleted the files from that template.
 
 ## Data usage notes
 - Each row should represent the water depth for a specific vernal pool at a particular timepoint
