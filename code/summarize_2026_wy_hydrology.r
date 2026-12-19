@@ -1,3 +1,4 @@
+# setup ----
 library(tidyverse)
 library(janitor)
 library(plotly)
@@ -9,13 +10,14 @@ library(mapview)
 library(sf)
 
 # set monitoring year (water year)
-
 wy_current <- 2026
 
+
+# read in vp depth data ----
 # read in processed data as of 2026-09-15 (suffix is download date, not processing date)
 vp_hydrology <- read_rds("data-processed/ncos_vp_hydrology_2026-09-14.rds")
 
-#filter data to just ncos & 2025 water year
+# filter data to just ncos & focal water year (specified above)
 vp_ncos_2026_wy <- vp_hydrology %>%
   filter(location == "ncos"
            & wy == wy_current) %>%
@@ -46,14 +48,11 @@ fig_vp_depth <- ggplot(data = vp_ncos_2026_wy, aes(x = date, y = water_level_in,
   labs(title = "Vernal pool hydrology (2025-2026 water year)") +
   theme(legend.position = "top")
 
-
 fig_vp_depth
 
+# plot precipitation ----
 
-#plot precipitation ----
-
-#read in rainfall data
-#read in NOAA daily summaries
+# read in NOAA daily precip summaries
 daily_rain <- read_csv(file = "data-raw/NOAA_daily_summaries_USW00053152_full_2026-09-05.csv") %>%
   clean_names() %>%
   #create columns for month and year
@@ -75,12 +74,13 @@ fig_precip <- ggplot(data = rain_wy_2026, aes(x = date, y = prcp)) +
   xlab("Date") +
   scale_x_date(breaks = "1 months", date_labels = "%b",
                limits = c(as.Date("2025-09-15"), as.Date("2026-06-15"))) +
-  scale_y_continuous(expand = c(0,0)) +
+  scale_y_continuous(expand = c(0,0),
+                     limits = function(x) range(breaks_extended()(x))) +
   theme_cowplot()
 
 fig_precip
 
-#combine water depth and precip
+# combine water depth and precip ----
 fig_vp_hydrograph <- plot_grid(
   fig_vp_depth,
   fig_precip,
@@ -90,21 +90,24 @@ fig_vp_hydrograph <- plot_grid(
 
 fig_vp_hydrograph
 
-#write to file
+# write to file
 ggsave(fig_vp_hydrograph,
-       filename = paste0("figures/2026/",wy_current,"_vp_hydrograph_",
-                        format(Sys.time(), "%Y-%m-%d"),
-                        ".pdf"),
-
-
-       width = 7,
-       height = 5.5,
+       filename = paste0("figures/",
+                         wy_current,"/",
+                         wy_current,"_vp_hydrograph_",
+                        Sys.Date(),
+                        ".png"),
+       width = 6.5,
+       height = 6.5,
+       bg = "white",
+       dpi = 300,
        units = "in")
 
 
 
 # examine first and last days of inundation by VP and water year
 inundation_2026 <- vp_ncos_2026_wy %>%
+  # filter records with depths > 0 inches
   filter(water_level_in > 0) %>%
   group_by(vernal_pool_name_or_id) %>%
   summarize(date_first = min(date),
@@ -112,7 +115,7 @@ inundation_2026 <- vp_ncos_2026_wy %>%
   ungroup() %>%
   mutate(wet_interval = date_last- date_first)
 
-
+# summarize inundation durations by year for full data set
 inundation_days <- vp_hydrology %>%
   filter(location == "ncos") %>%
   # only include data through the current water year (focus of monitoring),
@@ -122,8 +125,6 @@ inundation_days <- vp_hydrology %>%
   filter(vernal_pool_name_or_id %in% c("1", "2", "3", "4", "5", "6", "7", "8")) %>%
   # filter out 0 measurements, since we're finding first and last non-0 measurements
   filter(water_level_in > 0) %>%
-  # filter out specific date when water pooling was from irrigation leak
-  filter(date != as.Date("2024-11-22")) %>%
   group_by(vernal_pool_name_or_id, wy) %>%
   summarize(date_first = min(date),
             date_last = max(date)) %>%
@@ -153,12 +154,11 @@ fig_inundation_all_years
 
 # save to file
 ggsave(fig_inundation_all_years,
-       filename = paste0("figures/",wy_current,"/vp_inundation_period_through_",wy_current,"_",
-                        format(Sys.time(), "%Y-%m-%d"),
+       filename = paste0("figures/",wy_current,"/vp_inundation_period_through_",
+                        wy_current,"_v",
+                        Sys.Date(),
                         ".png"),
        bg = "white",
-       width = 7,
+       width = 6.5,
        height = 5,
        units = "in")
-
-
